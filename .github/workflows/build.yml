@@ -52,6 +52,23 @@ jobs:
           p.write_text(s.replace(marker, addition + marker, 1))
           PY
 
+      - name: Configure Maven mirror
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("project/settings.gradle")
+          s = p.read_text()
+
+          mirror = """maven {
+                  url 'https://maven-central.storage-download.googleapis.com/maven2'
+              }
+              """
+
+          s = s.replace("mavenCentral()", mirror + "mavenCentral()")
+          p.write_text(s)
+          PY
+
       - name: Build APK
         run: |
           cd project
