@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'SquzyEmulator_Stage1.zip'
+      - 'SquzyEmulator_Stage2.zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -22,52 +22,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle 8.9
-        uses: gradle/gradle-build-action@v3
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extract project
-        run: unzip SquzyEmulator_Stage1.zip -d project
-
-      - name: Configure Java and Kotlin 17
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("project/app/build.gradle")
-          s = p.read_text()
-          marker = "    defaultConfig {"
-          addition = """    compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-
-              kotlinOptions {
-                  jvmTarget = '17'
-              }
-
-          """
-          if marker not in s:
-              raise SystemExit("Could not find defaultConfig")
-          p.write_text(s.replace(marker, addition + marker, 1))
-          PY
-
-      - name: Configure Maven mirror
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          p = Path("project/settings.gradle")
-          s = p.read_text()
-
-          mirror = """maven {
-                  url 'https://maven-central.storage-download.googleapis.com/maven2'
-              }
-              """
-
-          s = s.replace("mavenCentral()", mirror + "mavenCentral()")
-          p.write_text(s)
-          PY
+      - name: Extract Stage 2
+        run: unzip SquzyEmulator_Stage2.zip -d project
 
       - name: Build APK
         run: |
@@ -77,5 +38,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SquzyEmulator-APK
+          name: SquzyEmulator-Stage2-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
