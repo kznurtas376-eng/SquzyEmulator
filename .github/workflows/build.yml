@@ -1,10 +1,10 @@
-name: Squzy Emulator Stage 4 Builder
+name: Squzy Emulator Stage 5 Builder
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'SquzyEmulator_Stage4.zip'
+      - 'SquzyEmulator_Stage5.zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -39,8 +39,8 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract Stage 4
-        run: unzip SquzyEmulator_Stage4.zip -d project
+      - name: Extract Stage 5
+        run: unzip SquzyEmulator_Stage5.zip -d project
 
       - name: Build APK
         run: |
@@ -50,5 +50,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SquzyEmulator-Stage4-APK
+          name: SquzyEmulator-Stage5-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
